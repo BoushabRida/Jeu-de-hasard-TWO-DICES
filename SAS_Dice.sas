@@ -23,7 +23,7 @@ Data de;
   s=s+y;
   end;
   yn=s/n; /* le gain moyen*/
-  if yn<u+r and u-r> yn then e=1;
+  if u-r<yn and yn<u+r then e=1;
   else e=0;
   put e=;
   output;
