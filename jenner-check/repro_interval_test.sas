@@ -1,0 +1,33 @@
+/* Same simulation as SAS_Dice.sas, run once, then the interval test as written and as a two-sided interval */
+data de;
+ call streaminit(2024);
+ k=100;
+ d=20;
+ alpha=0.5;
+ r=1.96;
+ u=(100-d)/36;
+ n=int(((53000+200*d+35*d**2)*probit(1-alpha/2))/(1296*r**2));
+ do i=1 to k;
+  s=0;
+  do j=1 to n+1;
+   x=min (rand("Integer", 1, 6),rand("Integer", 1, 6));
+   if (x=1) then y=10;
+   else if (x=2) then y=5;
+   else if (x=3) then y=0;
+   else if (x=4) then y=-5;
+   else if (x=5) then y=-10;
+   else if (x=6) then y=-d;
+  s=s+y;
+  end;
+  yn=s/n;
+  if yn<u+r and u-r> yn then e_as_written=1;
+  else e_as_written=0;
+  if u-r<yn and yn<u+r then e_interval=1;
+  else e_interval=0;
+  output;
+ end;
+run;
+
+proc means data=de n sum mean;
+ var e_as_written e_interval;
+run;
